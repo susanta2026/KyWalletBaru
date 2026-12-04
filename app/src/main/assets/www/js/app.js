@@ -1049,81 +1049,6 @@
         localStorage.removeItem('dompetku_keuangan_v1');
         S.init();
         closeModal();
-        document.addEventListener('input', (e) => {
-    if (e.target && e.target.classList && e.target.classList.contains('money-input')) {
-      liveFormatMoneyEl(e.target);
-    }
-  });
-
-  document.addEventListener('focusin', (e) => {
-    const el = e.target;
-    if (el && el.classList && el.classList.contains('money-input')) {
-      if (el.value === '0,00' || el.value === '0') el.value = '';
-      else if (el.value.endsWith(',00')) el.value = el.value.slice(0, -3);
-    }
-    if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) {
-      setTimeout(() => {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 260);
-    }
-  });
-
-  document.addEventListener('focusout', (e) => {
-    const el = e.target;
-    if (el && el.classList && el.classList.contains('money-input') && el.value.trim() !== '') {
-      el.value = fmtMoneyInput(S.parseMoney(el.value));
-    }
-  });
-
-
-  function openThemedPicker(selectEl, btnEl) {
-    const picker = document.getElementById('picker-backdrop');
-    const titleEl = document.getElementById('picker-title');
-    const bodyEl = document.getElementById('picker-body');
-
-    let labelText = 'Pilih Opsi';
-    const grp = selectEl.closest('.form-group, .setting-row');
-    if (grp) {
-      const lbl = grp.querySelector('.form-label, .setting-title');
-      if (lbl && lbl.textContent.trim()) labelText = lbl.textContent.trim();
-    }
-    titleEl.textContent = labelText;
-
-    const opts = Array.from(selectEl.options);
-    bodyEl.innerHTML = opts.map((o, idx) => `
-      <button type="button" class="picker-item ${o.value === selectEl.value ? 'selected' : ''}" data-opt-idx="${idx}">
-        <span>${esc(o.textContent)}</span>
-        <span class="picker-radio"></span>
-      </button>
-    `).join('');
-
-    bodyEl.querySelectorAll('.picker-item').forEach(btn => {
-      btn.onclick = () => {
-        const idx = Number(btn.dataset.optIdx);
-        selectEl.value = opts[idx].value;
-        if (btnEl) {
-          const txt = btnEl.querySelector('.csb-text');
-          if (txt) txt.textContent = opts[idx].textContent;
-        }
-        picker.classList.remove('open');
-        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
-      };
-    });
-
-    picker.classList.add('open');
-  }
-
-  document.getElementById('picker-close').onclick = () => {
-    document.getElementById('picker-backdrop').classList.remove('open');
-  };
-  document.getElementById('picker-backdrop').onclick = (e) => {
-    if (e.target.id === 'picker-backdrop') {
-      document.getElementById('picker-backdrop').classList.remove('open');
-    }
-  };
-
-
-
   applyTheme(S.state.settings.theme || 'liquid-glass');
         applyVisualPrefs();
         renderMain();
@@ -1938,6 +1863,82 @@
     else if (currentTab === 'settings') renderSettings(root);
     upgradeSelects(root);
   }
+
+        document.addEventListener('input', (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains('money-input')) {
+      liveFormatMoneyEl(e.target);
+    }
+  });
+
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el && el.classList && el.classList.contains('money-input')) {
+      if (el.value === '0,00' || el.value === '0') el.value = '';
+      else if (el.value.endsWith(',00')) el.value = el.value.slice(0, -3);
+    }
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) {
+      setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 260);
+    }
+  });
+
+  document.addEventListener('focusout', (e) => {
+    const el = e.target;
+    if (el && el.classList && el.classList.contains('money-input') && el.value.trim() !== '') {
+      el.value = fmtMoneyInput(S.parseMoney(el.value));
+    }
+  });
+
+
+  function openThemedPicker(selectEl, btnEl) {
+    const picker = document.getElementById('picker-backdrop');
+    const titleEl = document.getElementById('picker-title');
+    const bodyEl = document.getElementById('picker-body');
+
+    let labelText = 'Pilih Opsi';
+    const grp = selectEl.closest('.form-group, .setting-row');
+    if (grp) {
+      const lbl = grp.querySelector('.form-label, .setting-title');
+      if (lbl && lbl.textContent.trim()) labelText = lbl.textContent.trim();
+    }
+    titleEl.textContent = labelText;
+
+    const opts = Array.from(selectEl.options);
+    bodyEl.innerHTML = opts.map((o, idx) => `
+      <button type="button" class="picker-item ${o.value === selectEl.value ? 'selected' : ''}" data-opt-idx="${idx}">
+        <span>${esc(o.textContent)}</span>
+        <span class="picker-radio"></span>
+      </button>
+    `).join('');
+
+    bodyEl.querySelectorAll('.picker-item').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.optIdx);
+        selectEl.value = opts[idx].value;
+        if (btnEl) {
+          const txt = btnEl.querySelector('.csb-text');
+          if (txt) txt.textContent = opts[idx].textContent;
+        }
+        picker.classList.remove('open');
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+    });
+
+    picker.classList.add('open');
+  }
+
+  document.getElementById('picker-close').onclick = () => {
+    document.getElementById('picker-backdrop').classList.remove('open');
+  };
+  document.getElementById('picker-backdrop').onclick = (e) => {
+    if (e.target.id === 'picker-backdrop') {
+      document.getElementById('picker-backdrop').classList.remove('open');
+    }
+  };
+
+
+
 
   // --- BOOTSTRAP ---
   document.getElementById('modal-close').onclick = closeModal;
