@@ -287,12 +287,12 @@
             ${hide ? 'Rp ••••••••' : S.formatRp(totalBal)}
           </div>
           <div class="hero-stats">
-            <div class="hero-stat-box">
-              <div class="hero-stat-label">↙ Pemasukan Periode</div>
+            <div class="hero-stat-box" id="hero-open-income-total" style="cursor:pointer;">
+              <div class="hero-stat-label">↙ Total Pemasukan ▸</div>
               <div class="hero-stat-val">${hide ? '••••••' : S.formatRp(totals.income)}</div>
             </div>
-            <div class="hero-stat-box">
-              <div class="hero-stat-label">↗ Pengeluaran Periode</div>
+            <div class="hero-stat-box" id="hero-open-expense-list" style="cursor:pointer;">
+              <div class="hero-stat-label">↗ Total Pengeluaran ▸</div>
               <div class="hero-stat-val">${hide ? '••••••' : S.formatRp(totals.expense)}</div>
             </div>
           </div>
@@ -307,13 +307,13 @@
             <div class="quick-icon" style="background:var(--expense-bg);color:var(--expense-color);">↗</div>
             <span>Pengeluaran</span>
           </button>
-          <button class="quick-btn" id="qa-transfer">
-            <div class="quick-icon" style="background:var(--transfer-bg);color:var(--transfer-color);">⇄</div>
-            <span>Pindah Dana</span>
+          <button class="quick-btn" id="qa-split">
+            <div class="quick-icon" style="background:var(--transfer-bg);color:var(--transfer-color);">💸</div>
+            <span>Bagi Gaji</span>
           </button>
-          <button class="quick-btn" id="qa-report">
-            <div class="quick-icon" style="background:var(--bg-card-alt);color:var(--accent-primary);">📊</div>
-            <span>Laporan</span>
+          <button class="quick-btn" id="qa-income-total">
+            <div class="quick-icon" style="background:var(--bg-card-alt);color:var(--accent-primary);">💰</div>
+            <span>Total Masuk</span>
           </button>
         </div>
 
@@ -346,10 +346,12 @@
       S.save();
       renderMain();
     };
+    root.querySelector('#hero-open-income-total').onclick = () => openIncomeSummaryModal();
+    root.querySelector('#hero-open-expense-list').onclick = () => { txFilter.type = 'expense'; switchTab('transactions'); };
     root.querySelector('#qa-income').onclick = () => openTxModal('income');
     root.querySelector('#qa-expense').onclick = () => openTxModal('expense');
-    root.querySelector('#qa-transfer').onclick = () => openTransferModal();
-    root.querySelector('#qa-report').onclick = () => openReportModal();
+    root.querySelector('#qa-split').onclick = () => openSplitFundsModal();
+    root.querySelector('#qa-income-total').onclick = () => openIncomeSummaryModal();
     root.querySelector('#btn-add-wallet-home').onclick = () => openWalletModal();
     root.querySelector('#home-sav-banner').onclick = () => switchTab('savings');
     root.querySelector('#btn-see-all-tx').onclick = () => switchTab('transactions');
@@ -919,7 +921,16 @@
         localStorage.removeItem('dompetku_keuangan_v1');
         S.init();
         closeModal();
-        applyTheme(S.state.settings.theme || 'liquid-glass');
+        document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) {
+      setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 260);
+    }
+  });
+
+  applyTheme(S.state.settings.theme || 'liquid-glass');
         applyVisualPrefs();
         renderMain();
         toast('Semua data direset ke 0');
@@ -1440,6 +1451,177 @@
         else { closeModal(); renderMain(); }
       };
     }
+  }
+
+  // --- MODAL: TOTAL PEMASUKAN & DISTRIBUSI ---
+  function openIncomeSummaryModal() {
+    let start = S.state.settings.periodStart;
+    let end = S.state.settings.periodEnd;
+
+    function renderIncView() {
+      const incTxs = S.state.transactions.filter(t => t.type === 'income' && t.date >= start && t.date <= end);
+      const totalInc = incTxs.reduce((s, t) => s + Number(t.amount), 0);
+
+      const byWallet = {};
+      incTxs.forEach(t => {
+        byWallet[t.walletId] = (byWallet[t.walletId] || 0) + Number(t.amount);
+      });
+
+      openModal('Menu Total Pemasukan', `
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="form-label">Dari Tanggal</label>
+            <input type="date" class="form-control" id="inc-start" value="${start}">
+          </div>
+          <div>
+            <label class="form-label">Sampai Tanggal</label>
+            <input type="date" class="form-control" id="inc-end" value="${end}">
+          </div>
+        </div>
+
+        <div class="card hero-card" style="margin-bottom:12px;">
+          <div class="hero-top"><span>Total Pemasukan Periode</span><span>${incTxs.length} Transaksi</span></div>
+          <div class="hero-balance" style="margin-bottom:4px;">${S.formatRp(totalInc)}</div>
+          <div style="font-size:11px;opacity:0.9;">Dari bank/sumber masuk, langsung bagi ke Cash & E-Wallet di bawah.</div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" id="btn-inc-add">+ Catat Pemasukan</button>
+          <button class="btn btn-secondary btn-sm" id="btn-inc-split">💸 Bagi Dana (Bank → Cash/E-Wallet)</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;">Pemasukan Masuk per Sumber Dana</div>
+          ${Object.keys(byWallet).length ? Object.entries(byWallet).map(([wId, amt]) => {
+            const w = S.getWallet(wId);
+            return `
+              <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border-color);">
+                <span>${w ? w.icon + ' ' + esc(w.name) : 'Sumber Dana'}</span>
+                <b style="color:var(--income-color);">${S.formatRp(amt)}</b>
+              </div>
+            `;
+          }).join('') : '<div class="empty-state" style="padding:12px;">Belum ada pemasukan di periode ini.</div>'}
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:6px;">Riwayat Pemasukan</div>
+          ${incTxs.length ? incTxs.map(renderTxItem).join('') : '<div class="empty-state" style="padding:12px;">Kosong.</div>'}
+        </div>
+      `);
+
+      document.getElementById('inc-start').onchange = (e) => { start = e.target.value; renderIncView(); };
+      document.getElementById('inc-end').onchange = (e) => { end = e.target.value; renderIncView(); };
+      document.getElementById('btn-inc-add').onclick = () => openTxModal('income');
+      document.getElementById('btn-inc-split').onclick = () => openSplitFundsModal();
+      document.querySelectorAll('#modal-body [data-tx-id]').forEach(el => {
+        el.onclick = () => openTxModal(null, el.dataset.txId);
+      });
+    }
+    renderIncView();
+  }
+
+  // --- MODAL: BAGI DANA GAJI (BANK -> CASH, E-WALLET, DLL) ---
+  function openSplitFundsModal() {
+    const wallets = S.state.wallets;
+    if (wallets.length < 2) {
+      toast('Minimal butuh 2 sumber dana');
+      return;
+    }
+    const defaultBank = wallets.find(w => w.type === 'Bank') || wallets[0];
+    let fromId = defaultBank.id;
+
+    function renderSplitForm() {
+      const fromW = S.getWallet(fromId) || wallets[0];
+      const targets = wallets.filter(w => w.id !== fromW.id);
+
+      openModal('Bagi Dana (Alokasi Gaji)', `
+        <form id="split-form">
+          <div class="form-group">
+            <label class="form-label">Sumber Dana Asal (Misal: Rekening Bank)</label>
+            <select class="form-control" id="sp-from">
+              ${wallets.map(w => `<option value="${w.id}" ${w.id === fromW.id ? 'selected' : ''}>${w.icon} ${esc(w.name)} (${S.formatRp(w.balance)})</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="card" style="padding:12px;margin-bottom:12px;">
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">
+              Isi nominal yang ingin dibagikan ke masing-masing dompet (kosongkan jika tidak perlu):
+            </div>
+            ${targets.map(t => `
+              <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label">${t.icon} Ke ${esc(t.name)} (Saldo: ${S.formatRp(t.balance)})</label>
+                <input type="number" min="0" class="form-control sp-target-amt" data-to-id="${t.id}" placeholder="0">
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card" style="padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;font-size:13px;">
+            <span>Total Dibagikan: <b id="sp-total-out">Rp 0</b></span>
+            <span>Sisa Asal: <b id="sp-remain">${S.formatRp(fromW.balance)}</b></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tanggal & Catatan</label>
+            <div class="grid-2">
+              <input type="date" class="form-control" id="sp-date" value="${window.todayStr()}">
+              <input type="text" class="form-control" id="sp-note" placeholder="Bagi gaji bulanan" value="Bagi dana dari ${esc(fromW.name)}">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">💸 Proses Bagi Dana</button>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-single-trf" style="margin-top:8px;">⇄ Pindah Dana Satuan (dengan Biaya Admin)</button>
+        </form>
+      `);
+
+      function updateTotals() {
+        let total = 0;
+        document.querySelectorAll('.sp-target-amt').forEach(inp => {
+          total += Number(inp.value) || 0;
+        });
+        document.getElementById('sp-total-out').textContent = S.formatRp(total);
+        const remEl = document.getElementById('sp-remain');
+        const rem = fromW.balance - total;
+        remEl.textContent = S.formatRp(rem);
+        remEl.style.color = rem < 0 ? 'var(--expense-color)' : 'var(--income-color)';
+      }
+
+      document.getElementById('sp-from').onchange = (e) => { fromId = e.target.value; renderSplitForm(); };
+      document.querySelectorAll('.sp-target-amt').forEach(inp => {
+        inp.oninput = updateTotals;
+      });
+      document.getElementById('btn-single-trf').onclick = () => openTransferModal();
+
+      document.getElementById('split-form').onsubmit = (e) => {
+        e.preventDefault();
+        const date = document.getElementById('sp-date').value || window.todayStr();
+        const note = document.getElementById('sp-note').value;
+        let count = 0;
+        document.querySelectorAll('.sp-target-amt').forEach(inp => {
+          const amt = Number(inp.value) || 0;
+          if (amt > 0) {
+            const toW = S.getWallet(inp.dataset.toId);
+            S.addTransaction({
+              type: 'transfer',
+              walletId: fromW.id,
+              toWalletId: inp.dataset.toId,
+              amount: amt,
+              fee: 0,
+              date,
+              note: note || `Bagi dana ke ${toW ? toW.name : ''}`
+            });
+            count++;
+          }
+        });
+        if (count === 0) {
+          toast('Isi minimal satu nominal tujuan');
+          return;
+        }
+        closeModal();
+        renderMain();
+        toast(`Berhasil membagi dana ke ${count} tujuan`);
+      };
+    }
+    renderSplitForm();
   }
 
   // --- MODAL: LAPORAN BULANAN ---

@@ -111,8 +111,10 @@ class MainActivity : AppCompatActivity() {
 
         val extraTopPx = (8 * resources.displayMetrics.density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(insets.left, insets.top + extraTopPx, insets.right, insets.bottom)
+            val sysBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+            val bottomPad = maxOf(sysBars.bottom, ime.bottom)
+            view.setPadding(sysBars.left, sysBars.top + extraTopPx, sysBars.right, bottomPad)
             WindowInsetsCompat.CONSUMED
         }
 

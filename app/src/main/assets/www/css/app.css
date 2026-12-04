@@ -575,13 +575,13 @@ html, body {
 .modal-sheet {
   width: 100%;
   max-width: 540px;
-  max-height: 90vh;
+  max-height: 86dvh;
   overflow-y: auto;
   background: var(--bg-primary);
   border-top-left-radius: 24px;
   border-top-right-radius: 24px;
   border: 1px solid var(--border-color);
-  padding: 18px 18px 28px;
+  padding: 18px 18px 44px;
   animation: var(--modal-transition);
 }
 
