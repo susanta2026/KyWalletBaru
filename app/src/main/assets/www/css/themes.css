@@ -272,9 +272,9 @@
 }
 
 @keyframes anim-cyber-glitch {
-  0% { opacity: 0; transform: translateX(-10px) skewX(-3deg); filter: hue-rotate(40deg); }
+  0% { opacity: 0; transform: translateX(-10px) skewX(-3deg); opacity: 0.4; }
   60% { opacity: 1; transform: translateX(3px) skewX(1deg); }
-  100% { opacity: 1; transform: translateX(0) skewX(0); filter: hue-rotate(0); }
+  100% { opacity: 1; transform: translateX(0) skewX(0); opacity: 1; }
 }
 
 @keyframes anim-spring-pop {
@@ -283,8 +283,8 @@
 }
 
 @keyframes anim-glass-morph {
-  0% { opacity: 0; filter: blur(8px); transform: scale(0.97); }
-  100% { opacity: 1; filter: blur(0); transform: scale(1); }
+  0% { opacity: 0; opacity: 0; transform: scale(0.97); }
+  100% { opacity: 1; opacity: 1; transform: scale(1); }
 }
 
 @keyframes anim-pocket-pop {
@@ -351,7 +351,7 @@
 /* Liquid glass floating orbs */
 .orb {
   border-radius: 50%;
-  filter: blur(48px);
+  /* GPU fast orb */
   opacity: 0.45;
   animation: float-orb 12s ease-in-out infinite alternate;
 }
@@ -392,3 +392,42 @@
   height: 100%;
   display: block;
 }
+
+/* ============================================================
+   OPTIMASI 60 FPS, SKALA TEKS & MODE HEMAT DAYA
+   ============================================================ */
+#theme-wallpaper, #theme-ambient {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.ambient-particle {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+body.no-blur .card,
+body.no-blur .bottom-nav,
+body.no-blur .app-header,
+body.no-blur .modal-sheet,
+body.no-blur .wallet-pill,
+body.no-blur .modal-backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.08s !important;
+}
+
+body.reduce-motion #theme-ambient {
+  display: none !important;
+}
+
+body.font-small { font-size: 13.5px; }
+body.font-normal { font-size: 15px; }
+body.font-large { font-size: 16.5px; }

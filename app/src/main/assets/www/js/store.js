@@ -42,8 +42,16 @@ function defaultState() {
       theme: 'liquid-glass',
       cycleStartDay: 1,
       hideBalance: false,
+      autoHideBalance: false,
       periodStart: bounds.start,
-      periodEnd: bounds.end
+      periodEnd: bounds.end,
+      fontSize: 'normal',
+      reduceMotion: false,
+      disableBlur: false,
+      extraTopSpace: 'normal',
+      currencySymbol: 'Rp',
+      budgetAlertPct: 80,
+      pinCode: ''
     },
     wallets: [
       { id: 'w_cash', name: 'Uang Tunai (Cash)', type: 'Cash', balance: 0, icon: '💵', color: '#22c55e' },
@@ -75,7 +83,8 @@ window.Store = {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         this.state = JSON.parse(raw);
-        if (!this.state.settings) this.state.settings = defaultState().settings;
+        this.state.settings = { ...defaultState().settings, ...(this.state.settings || {}) };
+        if (this.state.settings.autoHideBalance) this.state.settings.hideBalance = true;
         if (!this.state.wallets) this.state.wallets = defaultState().wallets;
         if (!this.state.categories) this.state.categories = defaultState().categories;
         if (!this.state.transactions) this.state.transactions = [];
@@ -100,10 +109,11 @@ window.Store = {
   },
 
   formatRp(num) {
+    const sym = (this.state && this.state.settings && this.state.settings.currencySymbol) || 'Rp';
     const n = Number(num) || 0;
     const abs = Math.abs(Math.round(n));
     const formatted = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return n < 0 ? `-Rp ${formatted}` : `Rp ${formatted}`;
+    return n < 0 ? `-${sym} ${formatted}` : `${sym} ${formatted}`;
   },
 
   // --- WALLETS (Bisa Minus!) ---

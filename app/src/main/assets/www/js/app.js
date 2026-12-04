@@ -69,6 +69,66 @@
     }
   }
 
+  function applyVisualPrefs() {
+    const st = S.state.settings;
+    document.body.classList.remove('font-small', 'font-normal', 'font-large', 'reduce-motion', 'no-blur');
+    document.body.classList.add('font-' + (st.fontSize || 'normal'));
+    if (st.reduceMotion) document.body.classList.add('reduce-motion');
+    if (st.disableBlur) document.body.classList.add('no-blur');
+    const topMap = { compact: '0px', normal: '6px', large: '16px' };
+    document.documentElement.style.setProperty('--extra-top-pad', topMap[st.extraTopSpace || 'normal'] || '6px');
+  }
+
+  function showPinLockIfNeeded() {
+    const pin = S.state.settings.pinCode;
+    if (!pin || pin.length !== 4) return;
+    let entered = '';
+    const overlay = document.createElement('div');
+    overlay.className = 'pin-overlay';
+    overlay.innerHTML = `
+      <div style="margin-bottom:10px;">${window.KYWALLET_LOGO_SVG || ''}</div>
+      <div style="font-size:18px;font-weight:800;">KyWallet Terkunci</div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Masukkan PIN 4 digit Anda</div>
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-pad">
+        ${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k =>
+          k === '' ? '<div></div>' : `<button class="pin-key" data-pk="${k}">${k}</button>`
+        ).join('')}
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const dots = overlay.querySelectorAll('.pin-dot');
+    function updateDots() {
+      dots.forEach((d, i) => d.classList.toggle('filled', i < entered.length));
+    }
+    overlay.querySelectorAll('[data-pk]').forEach(btn => {
+      btn.onclick = () => {
+        const val = btn.dataset.pk;
+        if (val === '⌫') {
+          entered = entered.slice(0, -1);
+          updateDots();
+          return;
+        }
+        if (entered.length < 4) {
+          entered += val;
+          updateDots();
+          if (entered.length === 4) {
+            if (entered === pin) {
+              overlay.remove();
+            } else {
+              toast('PIN salah, coba lagi');
+              entered = '';
+              setTimeout(updateDots, 150);
+            }
+          }
+        }
+      };
+    });
+  }
+
   // --- MODAL ENGINE ---
   function openModal(title, bodyHtml) {
     const backdrop = document.getElementById('modal-backdrop');
@@ -560,19 +620,20 @@
     });
   }
 
-  // --- VIEW: PENGATURAN & 8 TEMA ---
+  // --- VIEW: PENGATURAN LENGKAP & 8 TEMA ---
   function renderSettings(root) {
-    const activeTheme = S.state.settings.theme;
+    const st = S.state.settings;
+    const activeTheme = st.theme;
     const appVer = (window.AndroidBridge && window.AndroidBridge.getAppVersion)
       ? window.AndroidBridge.getAppVersion()
-      : '1.0.0 (Web/Offline)';
+      : '1.0.0 (Offline)';
 
     root.innerHTML = `
       <div class="view-animate">
         <div class="section-head" style="margin-top:0;">
-          <span class="section-title">Pilih 8 Tema & Aset Unik</span>
+          <span class="section-title">🎨 Pilih 8 Tema & Wallpaper Unik</span>
         </div>
-        <div class="theme-grid" style="margin-bottom:16px;">
+        <div class="theme-grid" style="margin-bottom:14px;">
           ${Object.values(window.THEMES).map(t => `
             <button class="theme-card ${activeTheme === t.id ? 'active' : ''}" data-pick-theme="${t.id}">
               <div class="theme-swatch" style="background:${t.swatch};">
@@ -586,7 +647,100 @@
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-bottom:10px;">Kelola Data & Fleksibilitas</div>
+          <div class="section-title" style="margin-bottom:8px;">⚡ Tampilan & Performa 60 FPS</div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Jarak Atas Tambahan</div>
+              <div class="setting-desc">Beri ruang kosong ekstra di bawah bar baterai/notif</div>
+            </div>
+            <select class="form-control" id="set-top-space" style="width:auto;padding:7px 10px;font-size:12px;">
+              <option value="compact" ${st.extraTopSpace === 'compact' ? 'selected' : ''}>Rapat</option>
+              <option value="normal" ${(st.extraTopSpace || 'normal') === 'normal' ? 'selected' : ''}>Normal</option>
+              <option value="large" ${st.extraTopSpace === 'large' ? 'selected' : ''}>Ekstra Lega</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Ukuran Teks</div>
+              <div class="setting-desc">Sesuaikan kenyamanan baca di layar HP</div>
+            </div>
+            <select class="form-control" id="set-font-size" style="width:auto;padding:7px 10px;font-size:12px;">
+              <option value="small" ${st.fontSize === 'small' ? 'selected' : ''}>Kecil</option>
+              <option value="normal" ${(st.fontSize || 'normal') === 'normal' ? 'selected' : ''}>Normal</option>
+              <option value="large" ${st.fontSize === 'large' ? 'selected' : ''}>Besar</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Mode Hemat Daya / Kurangi Animasi</div>
+              <div class="setting-desc">Matikan partikel latar agar transisi makin ringan</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-reduce-motion" ${st.reduceMotion ? 'checked' : ''}>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Matikan Efek Kaca (Blur)</div>
+              <div class="setting-desc">Direkomendasikan jika scroll terasa berat di HP lama</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-disable-blur" ${st.disableBlur ? 'checked' : ''}>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;">💰 Preferensi Keuangan & Periode</div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Tanggal Awal Siklus Bulanan</div>
+              <div class="setting-desc">Contoh: Tgl 25 untuk siklus gajian (1–28)</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="number" min="1" max="28" class="form-control" id="set-cycle-day" value="${st.cycleStartDay || 1}" style="width:64px;padding:7px 8px;text-align:center;">
+              <button class="btn btn-primary btn-sm" id="btn-save-cycle">OK</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Simbol Mata Uang</div>
+              <div class="setting-desc">Tampilan mata uang di seluruh laporan</div>
+            </div>
+            <select class="form-control" id="set-currency" style="width:auto;padding:7px 10px;font-size:12px;">
+              <option value="Rp" ${(st.currencySymbol || 'Rp') === 'Rp' ? 'selected' : ''}>Rp (IDR)</option>
+              <option value="$" ${st.currencySymbol === '$' ? 'selected' : ''}>$ (USD)</option>
+              <option value="RM" ${st.currencySymbol === 'RM' ? 'selected' : ''}>RM (MYR)</option>
+              <option value="S$" ${st.currencySymbol === 'S$' ? 'selected' : ''}>S$ (SGD)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Sembunyikan Saldo Saat Buka</div>
+              <div class="setting-desc">Otomatis samarkan nominal saldo demi privasi</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-auto-hide" ${st.autoHideBalance ? 'checked' : ''}>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Peringatan Anggaran</div>
+              <div class="setting-desc">Tandai kuning saat pemakaian mencapai persentase ini</div>
+            </div>
+            <select class="form-control" id="set-budget-warn" style="width:auto;padding:7px 10px;font-size:12px;">
+              <option value="70" ${Number(st.budgetAlertPct) === 70 ? 'selected' : ''}>70%</option>
+              <option value="80" ${(Number(st.budgetAlertPct) || 80) === 80 ? 'selected' : ''}>80%</option>
+              <option value="90" ${Number(st.budgetAlertPct) === 90 ? 'selected' : ''}>90%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:10px;">🗂️ Kelola Data Master</div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             <button class="btn btn-secondary btn-block" id="btn-manage-cats">🏷️ Kelola Kategori Transaksi (Tambah/Edit/Hapus)</button>
             <button class="btn btn-secondary btn-block" id="btn-manage-wallets">💳 Kelola Sumber Dana (Cash, E-Wallet, Bank, dll)</button>
@@ -595,18 +749,20 @@
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-bottom:8px;">Siklus Tanggal Awal Bulan</div>
-          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">
-            Atur tanggal mulai siklus keuangan (misal tanggal gajian 25 atau tanggal 1).
-          </div>
-          <div style="display:flex;gap:8px;">
-            <input type="number" min="1" max="28" class="form-control" id="set-cycle-day" value="${S.state.settings.cycleStartDay || 1}">
-            <button class="btn btn-primary" id="btn-save-cycle">Terapkan</button>
+          <div class="section-title" style="margin-bottom:8px;">🔒 Keamanan Aplikasi (Offline)</div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Kunci PIN 4-Digit</div>
+              <div class="setting-desc">${st.pinCode ? 'PIN Aktif — aplikasi terkunci saat dibuka' : 'Belum aktif — lindungi catatan keuangan Anda'}</div>
+            </div>
+            <button class="btn btn-sm ${st.pinCode ? 'btn-danger' : 'btn-primary'}" id="btn-manage-pin">
+              ${st.pinCode ? 'Ubah / Matikan' : 'Pasang PIN'}
+            </button>
           </div>
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-bottom:8px;">Backup & Restore (Aman Saat Update APK)</div>
+          <div class="section-title" style="margin-bottom:8px;">💾 Backup, Restore & Reset</div>
           <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
             Ekspor seluruh data ke file JSON sebelum update APK atau pindah HP.
           </div>
@@ -643,6 +799,84 @@
         toast(`Tema diubah ke ${window.THEMES[btn.dataset.pickTheme].name}`);
       };
     });
+
+    root.querySelector('#set-top-space').onchange = (e) => {
+      S.state.settings.extraTopSpace = e.target.value;
+      S.save();
+      applyVisualPrefs();
+      toast('Jarak atas diperbarui');
+    };
+    root.querySelector('#set-font-size').onchange = (e) => {
+      S.state.settings.fontSize = e.target.value;
+      S.save();
+      applyVisualPrefs();
+      toast('Ukuran teks diperbarui');
+    };
+    root.querySelector('#set-reduce-motion').onchange = (e) => {
+      S.state.settings.reduceMotion = e.target.checked;
+      S.save();
+      applyVisualPrefs();
+      toast(e.target.checked ? 'Mode hemat daya aktif' : 'Animasi penuh aktif');
+    };
+    root.querySelector('#set-disable-blur').onchange = (e) => {
+      S.state.settings.disableBlur = e.target.checked;
+      S.save();
+      applyVisualPrefs();
+      toast(e.target.checked ? 'Efek blur dimatikan (60 FPS maksimal)' : 'Efek kaca aktif');
+    };
+    root.querySelector('#set-currency').onchange = (e) => {
+      S.state.settings.currencySymbol = e.target.value;
+      S.save();
+      toast(`Mata uang diubah ke ${e.target.value}`);
+    };
+    root.querySelector('#set-auto-hide').onchange = (e) => {
+      S.state.settings.autoHideBalance = e.target.checked;
+      if (e.target.checked) S.state.settings.hideBalance = true;
+      S.save();
+      toast('Pengaturan privasi disimpan');
+    };
+    root.querySelector('#set-budget-warn').onchange = (e) => {
+      S.state.settings.budgetAlertPct = Number(e.target.value);
+      S.save();
+      toast(`Peringatan anggaran diatur di ${e.target.value}%`);
+    };
+
+    root.querySelector('#btn-manage-pin').onclick = () => {
+      openModal('Keamanan PIN 4-Digit', `
+        <form id="pin-form">
+          <div class="form-group">
+            <label class="form-label">Masukkan PIN Baru (4 Angka)</label>
+            <input type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" class="form-control" id="new-pin-input" placeholder="Contoh: 1234" value="${esc(st.pinCode || '')}">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Simpan PIN</button>
+          ${st.pinCode ? `<button type="button" class="btn btn-danger btn-block" id="btn-disable-pin" style="margin-top:8px;">Matikan Kunci PIN</button>` : ''}
+        </form>
+      `);
+      document.getElementById('pin-form').onsubmit = (e) => {
+        e.preventDefault();
+        const val = document.getElementById('new-pin-input').value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          toast('PIN harus tepat 4 angka');
+          return;
+        }
+        S.state.settings.pinCode = val;
+        S.save();
+        closeModal();
+        renderSettings(root);
+        toast('PIN 4-digit aktif');
+      };
+      const disBtn = document.getElementById('btn-disable-pin');
+      if (disBtn) {
+        disBtn.onclick = () => {
+          S.state.settings.pinCode = '';
+          S.save();
+          closeModal();
+          renderSettings(root);
+          toast('Kunci PIN dimatikan');
+        };
+      }
+    };
+
     root.querySelector('#btn-manage-cats').onclick = () => openCategoryManager();
     root.querySelector('#btn-manage-wallets').onclick = () => openWalletManager();
     root.querySelector('#btn-open-report-set').onclick = () => openReportModal();
@@ -673,11 +907,11 @@
     root.querySelector('#btn-reset-all').onclick = () => {
       openModal('Reset Semua Data?', `
         <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
-          Semua transaksi, anggaran, tabungan, dan saldo dompet akan dikembalikan ke <b>Rp 0</b>. Pastikan sudah Backup JSON jika masih diperlukan.
+          Semua transaksi, anggaran, tabungan, dan saldo dompet akan dikembalikan ke <b>0</b>. Pastikan sudah Backup JSON jika masih diperlukan.
         </div>
         <div class="grid-2">
           <button class="btn btn-secondary" id="btn-cancel-reset">Batal</button>
-          <button class="btn btn-danger" id="btn-confirm-reset">Ya, Reset ke Rp 0</button>
+          <button class="btn btn-danger" id="btn-confirm-reset">Ya, Reset ke 0</button>
         </div>
       `);
       document.getElementById('btn-cancel-reset').onclick = closeModal;
@@ -686,8 +920,9 @@
         S.init();
         closeModal();
         applyTheme(S.state.settings.theme || 'liquid-glass');
+        applyVisualPrefs();
         renderMain();
-        toast('Semua data direset ke Rp 0');
+        toast('Semua data direset ke 0');
       };
     };
     root.querySelector('#input-import-json').onchange = (e) => {
@@ -698,6 +933,7 @@
         try {
           S.importJSON(reader.result);
           applyTheme(S.state.settings.theme || 'liquid-glass');
+          applyVisualPrefs();
           renderMain();
           toast('Data berhasil di-restore!');
         } catch (err) {
@@ -1335,5 +1571,7 @@
   document.getElementById('btn-quick-report').onclick = () => openReportModal();
 
   applyTheme(S.state.settings.theme || 'liquid-glass');
+  applyVisualPrefs();
   renderMain();
+  showPinLockIfNeeded();
 })();
