@@ -849,3 +849,11 @@ html, body {
   border-radius: 50%;
   background: var(--accent-primary);
 }
+
+.select-wrap {
+  position: relative;
+  cursor: pointer;
+}
+.select-wrap select {
+  pointer-events: none;
+}

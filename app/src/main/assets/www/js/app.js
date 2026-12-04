@@ -161,10 +161,30 @@
   }
 
   // --- MODAL ENGINE ---
+  function upgradeSelects(container) {
+    if (!container) return;
+    container.querySelectorAll('select').forEach(sel => {
+      if (sel.parentElement && sel.parentElement.classList.contains('select-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'select-wrap';
+      if (sel.style.width) wrap.style.width = sel.style.width;
+      if (sel.style.maxWidth) wrap.style.maxWidth = sel.style.maxWidth;
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      wrap.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openThemedPicker(sel);
+      });
+    });
+  }
+
   function openModal(title, bodyHtml) {
     const backdrop = document.getElementById('modal-backdrop');
     document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-body').innerHTML = bodyHtml;
+    const bodyEl = document.getElementById('modal-body');
+    bodyEl.innerHTML = bodyHtml;
+    upgradeSelects(bodyEl);
     backdrop.classList.add('open');
   }
 
@@ -1090,17 +1110,7 @@
     }
   };
 
-  function handleSelectIntercept(e) {
-    if (e.target && e.target.tagName === 'SELECT') {
-      e.preventDefault();
-      e.target.blur();
-      if (!document.getElementById('picker-backdrop').classList.contains('open')) {
-        openThemedPicker(e.target);
-      }
-    }
-  }
-  document.addEventListener('mousedown', handleSelectIntercept);
-  document.addEventListener('touchstart', handleSelectIntercept, { passive: false });
+
 
   applyTheme(S.state.settings.theme || 'liquid-glass');
         applyVisualPrefs();
@@ -1125,6 +1135,7 @@
       };
       reader.readAsText(file);
     };
+    upgradeSelects(root);
   }
 
   // --- MODAL: TAMBAH / EDIT TRANSAKSI (+ Kategori Baru Inline) ---
@@ -1913,6 +1924,7 @@
     else if (currentTab === 'budget') renderBudget(root);
     else if (currentTab === 'savings') renderSavings(root);
     else if (currentTab === 'settings') renderSettings(root);
+    upgradeSelects(root);
   }
 
   // --- BOOTSTRAP ---
