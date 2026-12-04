@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="liquid-glass">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KyWallet — Pencatat Keuangan</title>
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="theme-wallpaper"></div>
+  <div id="theme-ambient"></div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-wrap">
+        <div class="mascot-badge" id="header-mascot"></div>
+        <div>
+          <div class="brand-title" style="display:flex;align-items:center;gap:6px;">
+            <span id="header-logo-inline" style="display:inline-flex;align-items:center;"></span>
+            <span>KyWallet</span>
+          </div>
+          <div class="brand-sub" id="header-sub">Offline · Bebas Iklan</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-quick-report" title="Laporan Bulanan">📊</button>
+        <button class="icon-btn" id="btn-quick-theme" title="Ganti Tema">🎨</button>
+      </div>
+    </header>
+
+    <main class="main-content" id="main-content"></main>
+  </div>
+
+  <button class="fab" id="fab-add" aria-label="Catat Transaksi">+</button>
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="modal-title">Judul</div>
+        <button class="icon-btn" id="modal-close" aria-label="Tutup">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/themes.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

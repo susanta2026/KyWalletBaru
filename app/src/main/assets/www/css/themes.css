@@ -1,0 +1,394 @@
+/* ============================================================
+   8 TEMA UNIK DOMPETKU KEUANGAN
+   Setiap tema memiliki: palet warna, tipografi/style kartu,
+   animasi latar belakang, dan transisi halaman masing-masing.
+   ============================================================ */
+
+:root {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-card: rgba(30, 41, 59, 0.92);
+  --bg-card-alt: rgba(51, 65, 85, 0.65);
+  --bg-nav: rgba(15, 23, 42, 0.95);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-on-accent: #ffffff;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #818cf8;
+  --accent-gradient: linear-gradient(135deg, #0284c7, #6366f1);
+  --income-color: #22c55e;
+  --income-bg: rgba(34, 197, 94, 0.14);
+  --expense-color: #f43f5e;
+  --expense-bg: rgba(244, 63, 94, 0.14);
+  --transfer-color: #f59e0b;
+  --transfer-bg: rgba(245, 158, 11, 0.14);
+  --border-color: rgba(148, 163, 184, 0.18);
+  --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45);
+  --card-radius: 20px;
+  --btn-radius: 14px;
+  --backdrop-blur: none;
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --view-transition: anim-fade-slide 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-transition: anim-modal-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. TEMA CYBER */
+[data-theme="cyber"] {
+  --bg-primary: #060714;
+  --bg-secondary: #0d1028;
+  --bg-card: rgba(14, 18, 44, 0.88);
+  --bg-card-alt: rgba(0, 245, 212, 0.08);
+  --bg-nav: rgba(6, 7, 20, 0.95);
+  --text-primary: #e2f8ff;
+  --text-secondary: #7dd3fc;
+  --text-on-accent: #040714;
+  --accent-primary: #00f5d4;
+  --accent-secondary: #ff2a85;
+  --accent-gradient: linear-gradient(135deg, #00f5d4 0%, #00bbf9 50%, #ff2a85 100%);
+  --income-color: #00ff9f;
+  --income-bg: rgba(0, 255, 159, 0.14);
+  --expense-color: #ff2a85;
+  --expense-bg: rgba(255, 42, 133, 0.16);
+  --transfer-color: #fee440;
+  --transfer-bg: rgba(254, 228, 64, 0.14);
+  --border-color: rgba(0, 245, 212, 0.35);
+  --card-shadow: 0 0 22px rgba(0, 245, 212, 0.16), inset 0 0 12px rgba(255, 42, 133, 0.08);
+  --card-radius: 14px;
+  --btn-radius: 10px;
+  --view-transition: anim-cyber-glitch 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  --modal-transition: anim-cyber-glitch 0.28s ease-out;
+}
+
+[data-theme="cyber"] .card,
+[data-theme="cyber"] .wallet-pill {
+  border: 1px solid rgba(0, 245, 212, 0.35);
+}
+
+/* 2. TEMA KLASIK */
+[data-theme="klasik"] {
+  --bg-primary: #f6f1e7;
+  --bg-secondary: #ede4d3;
+  --bg-card: #fffdf8;
+  --bg-card-alt: #f3ecde;
+  --bg-nav: rgba(255, 253, 248, 0.96);
+  --text-primary: #1f2937;
+  --text-secondary: #6b5e4c;
+  --text-on-accent: #fffdf8;
+  --accent-primary: #1b4332;
+  --accent-secondary: #b08938;
+  --accent-gradient: linear-gradient(135deg, #1b4332 0%, #2d6a4f 65%, #b08938 100%);
+  --income-color: #1b6b3a;
+  --income-bg: rgba(27, 107, 58, 0.11);
+  --expense-color: #9b2226;
+  --expense-bg: rgba(155, 34, 38, 0.1);
+  --transfer-color: #b08938;
+  --transfer-bg: rgba(176, 137, 56, 0.14);
+  --border-color: rgba(176, 137, 56, 0.28);
+  --card-shadow: 0 6px 18px rgba(45, 35, 20, 0.08);
+  --card-radius: 14px;
+  --btn-radius: 10px;
+  --font-family: Georgia, "Times New Roman", serif;
+  --view-transition: anim-fade-slide 0.36s ease;
+  --modal-transition: anim-modal-up 0.32s ease;
+}
+
+/* 3. TEMA FULLCOLOR */
+[data-theme="fullcolor"] {
+  --bg-primary: #fff8f0;
+  --bg-secondary: #ffedd5;
+  --bg-card: #ffffff;
+  --bg-card-alt: #fef3c7;
+  --bg-nav: rgba(255, 255, 255, 0.95);
+  --text-primary: #1e1b4b;
+  --text-secondary: #6366f1;
+  --text-on-accent: #ffffff;
+  --accent-primary: #ec4899;
+  --accent-secondary: #8b5cf6;
+  --accent-gradient: linear-gradient(135deg, #ff595e 0%, #ffca3a 35%, #8ac926 70%, #1982c4 100%);
+  --income-color: #10b981;
+  --income-bg: rgba(16, 185, 129, 0.15);
+  --expense-color: #f43f5e;
+  --expense-bg: rgba(244, 63, 94, 0.15);
+  --transfer-color: #f59e0b;
+  --transfer-bg: rgba(245, 158, 11, 0.16);
+  --border-color: rgba(139, 92, 246, 0.22);
+  --card-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.18);
+  --card-radius: 24px;
+  --btn-radius: 16px;
+  --view-transition: anim-spring-pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --modal-transition: anim-spring-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 4. TEMA LIQUID GLASS */
+[data-theme="liquid-glass"] {
+  --bg-primary: #0c1428;
+  --bg-secondary: #162244;
+  --bg-card: rgba(255, 255, 255, 0.12);
+  --bg-card-alt: rgba(255, 255, 255, 0.08);
+  --bg-nav: rgba(16, 26, 54, 0.72);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-on-accent: #ffffff;
+  --accent-primary: #60a5fa;
+  --accent-secondary: #c084fc;
+  --accent-gradient: linear-gradient(135deg, rgba(96, 165, 250, 0.9), rgba(192, 132, 252, 0.9));
+  --income-color: #4ade80;
+  --income-bg: rgba(74, 222, 128, 0.18);
+  --expense-color: #fb7185;
+  --expense-bg: rgba(251, 113, 133, 0.18);
+  --transfer-color: #fbbf24;
+  --transfer-bg: rgba(251, 191, 36, 0.18);
+  --border-color: rgba(255, 255, 255, 0.26);
+  --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --card-radius: 24px;
+  --btn-radius: 16px;
+  --backdrop-blur: blur(18px);
+  --view-transition: anim-glass-morph 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-transition: anim-glass-morph 0.32s ease-out;
+}
+
+[data-theme="liquid-glass"] .card,
+[data-theme="liquid-glass"] .bottom-nav,
+[data-theme="liquid-glass"] .modal-sheet,
+[data-theme="liquid-glass"] .wallet-pill {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* 5. TEMA DORAEMON */
+[data-theme="doraemon"] {
+  --bg-primary: #e6f6ff;
+  --bg-secondary: #cceeff;
+  --bg-card: #ffffff;
+  --bg-card-alt: #f0f9ff;
+  --bg-nav: rgba(255, 255, 255, 0.96);
+  --text-primary: #0c3559;
+  --text-secondary: #2b6cb0;
+  --text-on-accent: #ffffff;
+  --accent-primary: #0096d6;
+  --accent-secondary: #e53e3e;
+  --accent-gradient: linear-gradient(135deg, #0096d6 0%, #00b4ff 70%, #ffd700 100%);
+  --income-color: #0d9488;
+  --income-bg: rgba(13, 148, 136, 0.13);
+  --expense-color: #e53e3e;
+  --expense-bg: rgba(229, 62, 62, 0.12);
+  --transfer-color: #d69e2e;
+  --transfer-bg: rgba(255, 215, 0, 0.22);
+  --border-color: rgba(0, 150, 214, 0.25);
+  --card-shadow: 0 10px 24px rgba(0, 150, 214, 0.14);
+  --card-radius: 24px;
+  --btn-radius: 18px;
+  --view-transition: anim-pocket-pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --modal-transition: anim-pocket-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 6. TEMA NAYLONG (NAILONG) */
+[data-theme="naylong"] {
+  --bg-primary: #fffbeb;
+  --bg-secondary: #fef3c7;
+  --bg-card: #ffffff;
+  --bg-card-alt: #fff7ed;
+  --bg-nav: rgba(255, 255, 255, 0.96);
+  --text-primary: #5c3a14;
+  --text-secondary: #b45309;
+  --text-on-accent: #5c3a14;
+  --accent-primary: #fbbf24;
+  --accent-secondary: #fb7185;
+  --accent-gradient: linear-gradient(135deg, #fde047 0%, #fbbf24 55%, #fb923c 100%);
+  --income-color: #16a34a;
+  --income-bg: rgba(22, 163, 74, 0.13);
+  --expense-color: #ea580c;
+  --expense-bg: rgba(234, 88, 12, 0.13);
+  --transfer-color: #d97706;
+  --transfer-bg: rgba(251, 191, 36, 0.22);
+  --border-color: rgba(245, 158, 11, 0.28);
+  --card-shadow: 0 10px 24px rgba(245, 158, 11, 0.16);
+  --card-radius: 26px;
+  --btn-radius: 18px;
+  --view-transition: anim-dino-hop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --modal-transition: anim-dino-hop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 7. TEMA BUBU DUDU */
+[data-theme="bubu-dudu"] {
+  --bg-primary: #fff5f7;
+  --bg-secondary: #fce7f3;
+  --bg-card: #ffffff;
+  --bg-card-alt: #fdf2f8;
+  --bg-nav: rgba(255, 255, 255, 0.96);
+  --text-primary: #4a3228;
+  --text-secondary: #8d6e63;
+  --text-on-accent: #ffffff;
+  --accent-primary: #f472b6;
+  --accent-secondary: #8d6e63;
+  --accent-gradient: linear-gradient(135deg, #f472b6 0%, #fb7185 50%, #a1887f 100%);
+  --income-color: #10b981;
+  --income-bg: rgba(16, 185, 129, 0.12);
+  --expense-color: #e11d48;
+  --expense-bg: rgba(225, 29, 72, 0.11);
+  --transfer-color: #d97706;
+  --transfer-bg: rgba(217, 119, 6, 0.12);
+  --border-color: rgba(244, 114, 182, 0.28);
+  --card-shadow: 0 10px 24px rgba(244, 114, 182, 0.15);
+  --card-radius: 26px;
+  --btn-radius: 18px;
+  --view-transition: anim-cozy-float 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-transition: anim-cozy-float 0.32s ease-out;
+}
+
+/* 8. TEMA ANIME */
+[data-theme="anime"] {
+  --bg-primary: #170f26;
+  --bg-secondary: #24163b;
+  --bg-card: rgba(38, 23, 62, 0.9);
+  --bg-card-alt: rgba(255, 107, 157, 0.12);
+  --bg-nav: rgba(23, 15, 38, 0.95);
+  --text-primary: #fdf4ff;
+  --text-secondary: #e9d5ff;
+  --text-on-accent: #ffffff;
+  --accent-primary: #ff6b9d;
+  --accent-secondary: #a855f7;
+  --accent-gradient: linear-gradient(135deg, #ff6b9d 0%, #c084fc 55%, #38bdf8 100%);
+  --income-color: #34d399;
+  --income-bg: rgba(52, 211, 153, 0.15);
+  --expense-color: #fb7185;
+  --expense-bg: rgba(251, 113, 133, 0.16);
+  --transfer-color: #facc15;
+  --transfer-bg: rgba(250, 204, 21, 0.15);
+  --border-color: rgba(255, 107, 157, 0.32);
+  --card-shadow: 0 10px 28px rgba(168, 85, 247, 0.25);
+  --card-radius: 20px;
+  --btn-radius: 14px;
+  --view-transition: anim-anime-slash 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-transition: anim-anime-slash 0.3s ease-out;
+}
+
+/* ============================================================
+   ANIMASI TRANSISI PER TEMA
+   ============================================================ */
+@keyframes anim-fade-slide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anim-cyber-glitch {
+  0% { opacity: 0; transform: translateX(-10px) skewX(-3deg); filter: hue-rotate(40deg); }
+  60% { opacity: 1; transform: translateX(3px) skewX(1deg); }
+  100% { opacity: 1; transform: translateX(0) skewX(0); filter: hue-rotate(0); }
+}
+
+@keyframes anim-spring-pop {
+  0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes anim-glass-morph {
+  0% { opacity: 0; filter: blur(8px); transform: scale(0.97); }
+  100% { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+
+@keyframes anim-pocket-pop {
+  0% { opacity: 0; transform: scale(0.86) translateY(16px); }
+  70% { transform: scale(1.02) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes anim-dino-hop {
+  0% { opacity: 0; transform: translateY(20px) rotate(-1deg); }
+  60% { opacity: 1; transform: translateY(-5px) rotate(0.6deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+@keyframes anim-cozy-float {
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes anim-anime-slash {
+  0% { opacity: 0; transform: translateX(22px) scale(0.97); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes anim-modal-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   ANIMASI AMBIENT LATAR BELAKANG
+   ============================================================ */
+#theme-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.ambient-particle {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+/* Cyber grid + scanline */
+[data-theme="cyber"] #theme-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 245, 212, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 245, 212, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  animation: cyber-grid-move 14s linear infinite;
+}
+
+@keyframes cyber-grid-move {
+  from { transform: translateY(0); }
+  to { transform: translateY(28px); }
+}
+
+/* Liquid glass floating orbs */
+.orb {
+  border-radius: 50%;
+  filter: blur(48px);
+  opacity: 0.45;
+  animation: float-orb 12s ease-in-out infinite alternate;
+}
+@keyframes float-orb {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(24px, -30px) scale(1.15); }
+}
+
+/* Falling sakura / floating hearts / stars / bubbles */
+@keyframes fall-drift {
+  0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.65; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(105vh) translateX(28px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes float-up-soft {
+  0% { transform: translateY(105vh) scale(0.8); opacity: 0; }
+  20% { opacity: 0.55; }
+  80% { opacity: 0.45; }
+  100% { transform: translateY(-12vh) scale(1.1); opacity: 0; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.85); }
+  50% { opacity: 0.75; transform: scale(1.15); }
+}
+#theme-wallpaper {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+#theme-wallpaper svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
