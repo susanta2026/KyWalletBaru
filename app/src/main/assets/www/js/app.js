@@ -610,13 +610,14 @@
           <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
             Ekspor seluruh data ke file JSON sebelum update APK atau pindah HP.
           </div>
-          <div class="grid-2">
+          <div class="grid-2" style="margin-bottom:8px;">
             <button class="btn btn-primary btn-sm" id="btn-export-json">⬇ Backup JSON</button>
             <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
               ⬆ Restore JSON
               <input type="file" id="input-import-json" accept=".json,application/json" style="display:none;">
             </label>
           </div>
+          <button class="btn btn-danger btn-sm btn-block" id="btn-reset-all">🗑️ Reset Semua Data (Mulai dari Rp 0)</button>
         </div>
 
         <div class="card">
@@ -668,6 +669,26 @@
         a.click();
       }
       toast('Backup JSON siap!');
+    };
+    root.querySelector('#btn-reset-all').onclick = () => {
+      openModal('Reset Semua Data?', `
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+          Semua transaksi, anggaran, tabungan, dan saldo dompet akan dikembalikan ke <b>Rp 0</b>. Pastikan sudah Backup JSON jika masih diperlukan.
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-secondary" id="btn-cancel-reset">Batal</button>
+          <button class="btn btn-danger" id="btn-confirm-reset">Ya, Reset ke Rp 0</button>
+        </div>
+      `);
+      document.getElementById('btn-cancel-reset').onclick = closeModal;
+      document.getElementById('btn-confirm-reset').onclick = () => {
+        localStorage.removeItem('dompetku_keuangan_v1');
+        S.init();
+        closeModal();
+        applyTheme(S.state.settings.theme || 'liquid-glass');
+        renderMain();
+        toast('Semua data direset ke Rp 0');
+      };
     };
     root.querySelector('#input-import-json').onchange = (e) => {
       const file = e.target.files[0];

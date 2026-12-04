@@ -46,9 +46,9 @@ function defaultState() {
       periodEnd: bounds.end
     },
     wallets: [
-      { id: 'w_cash', name: 'Uang Tunai (Cash)', type: 'Cash', balance: 500000, icon: '💵', color: '#22c55e' },
-      { id: 'w_ewallet', name: 'E-Wallet (GoPay/OVO)', type: 'E-Wallet', balance: 350000, icon: '📱', color: '#38bdf8' },
-      { id: 'w_bank', name: 'Rekening Bank', type: 'Bank', balance: 2500000, icon: '🏦', color: '#818cf8' }
+      { id: 'w_cash', name: 'Uang Tunai (Cash)', type: 'Cash', balance: 0, icon: '💵', color: '#22c55e' },
+      { id: 'w_ewallet', name: 'E-Wallet (GoPay/OVO)', type: 'E-Wallet', balance: 0, icon: '📱', color: '#38bdf8' },
+      { id: 'w_bank', name: 'Rekening Bank', type: 'Bank', balance: 0, icon: '🏦', color: '#818cf8' }
     ],
     categories: [
       { id: 'cat_gaji', name: 'Gaji & Bonus', type: 'income', icon: '💼', color: '#22c55e' },
@@ -61,55 +61,9 @@ function defaultState() {
       { id: 'cat_hiburan', name: 'Hiburan', type: 'expense', icon: '🎮', color: '#3b82f6' },
       { id: 'cat_kesehatan', name: 'Kesehatan', type: 'expense', icon: '💊', color: '#14b8a6' }
     ],
-    transactions: [
-      {
-        id: 'tx_demo_1',
-        type: 'income',
-        amount: 2500000,
-        categoryId: 'cat_gaji',
-        walletId: 'w_bank',
-        date: bounds.start,
-        note: 'Saldo awal / Pemasukan bulan ini'
-      },
-      {
-        id: 'tx_demo_2',
-        type: 'expense',
-        amount: 45000,
-        categoryId: 'cat_makan',
-        walletId: 'w_cash',
-        date: todayStr(),
-        note: 'Makan siang'
-      }
-    ],
-    budgets: [
-      {
-        id: 'b_makan',
-        categoryId: 'cat_makan',
-        limit: 1200000,
-        startDate: bounds.start,
-        endDate: bounds.end,
-        note: 'Anggaran makan bulanan'
-      },
-      {
-        id: 'b_transport',
-        categoryId: 'cat_transport',
-        limit: 500000,
-        startDate: bounds.start,
-        endDate: bounds.end,
-        note: 'Bensin & ojek online'
-      }
-    ],
-    savings: [
-      {
-        id: 'sav_darurat',
-        name: 'Dana Darurat',
-        target: 10000000,
-        current: 1500000,
-        targetDate: '',
-        icon: '🛡️',
-        walletId: 'w_bank'
-      }
-    ]
+    transactions: [],
+    budgets: [],
+    savings: []
   };
 }
 
