@@ -164,17 +164,25 @@
   function upgradeSelects(container) {
     if (!container) return;
     container.querySelectorAll('select').forEach(sel => {
-      if (sel.parentElement && sel.parentElement.classList.contains('select-wrap')) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'select-wrap';
-      if (sel.style.width) wrap.style.width = sel.style.width;
-      if (sel.style.maxWidth) wrap.style.maxWidth = sel.style.maxWidth;
-      sel.parentNode.insertBefore(wrap, sel);
-      wrap.appendChild(sel);
-      wrap.addEventListener('click', (e) => {
+      if (sel.dataset.upgraded === '1') return;
+      sel.dataset.upgraded = '1';
+      sel.style.display = 'none';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'form-control custom-select-btn';
+      if (sel.style.width) btn.style.width = sel.style.width;
+      if (sel.style.maxWidth) btn.style.maxWidth = sel.style.maxWidth;
+      if (sel.style.padding) btn.style.padding = sel.style.padding;
+      if (sel.style.fontSize) btn.style.fontSize = sel.style.fontSize;
+
+      const selectedOpt = sel.options[sel.selectedIndex];
+      btn.innerHTML = `<span class="csb-text">${esc(selectedOpt ? selectedOpt.textContent : 'Pilih...')}</span><span class="csb-arrow">▾</span>`;
+
+      sel.parentNode.insertBefore(btn, sel.nextSibling);
+      btn.addEventListener('click', (e) => {
         e.preventDefault();
-        e.stopPropagation();
-        openThemedPicker(sel);
+        openThemedPicker(sel, btn);
       });
     });
   }
@@ -1068,7 +1076,7 @@
   });
 
 
-  function openThemedPicker(selectEl) {
+  function openThemedPicker(selectEl, btnEl) {
     const picker = document.getElementById('picker-backdrop');
     const titleEl = document.getElementById('picker-title');
     const bodyEl = document.getElementById('picker-body');
@@ -1093,6 +1101,10 @@
       btn.onclick = () => {
         const idx = Number(btn.dataset.optIdx);
         selectEl.value = opts[idx].value;
+        if (btnEl) {
+          const txt = btnEl.querySelector('.csb-text');
+          if (txt) txt.textContent = opts[idx].textContent;
+        }
         picker.classList.remove('open');
         selectEl.dispatchEvent(new Event('change', { bubbles: true }));
       };

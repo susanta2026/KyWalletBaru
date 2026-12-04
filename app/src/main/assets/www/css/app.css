@@ -850,10 +850,22 @@ html, body {
   background: var(--accent-primary);
 }
 
-.select-wrap {
-  position: relative;
+.custom-select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
   cursor: pointer;
+  min-height: 42px;
 }
-.select-wrap select {
-  pointer-events: none;
+.custom-select-btn .csb-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.custom-select-btn .csb-arrow {
+  opacity: 0.7;
+  font-size: 12px;
+  flex-shrink: 0;
 }
