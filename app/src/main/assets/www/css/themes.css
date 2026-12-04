@@ -431,3 +431,13 @@ body.reduce-motion #theme-ambient {
 body.font-small { font-size: 13.5px; }
 body.font-normal { font-size: 15px; }
 body.font-large { font-size: 16.5px; }
+
+body.no-transitions .view-animate,
+body.no-transitions .modal-sheet {
+  animation: none !important;
+  transition: none !important;
+}
+
+body.no-ambient #theme-ambient {
+  display: none !important;
+}

@@ -802,3 +802,50 @@ html, body {
   transition: transform 0.1s ease;
 }
 .pin-key:active { transform: scale(0.9); }
+
+/* Themed Custom Select Picker */
+.picker-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px;
+  margin-bottom: 8px;
+  border-radius: var(--btn-radius);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.picker-item:active { transform: scale(0.97); }
+.picker-item.selected {
+  border-color: var(--accent-primary);
+  background: var(--bg-card-alt);
+  font-weight: 800;
+}
+.picker-radio {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 10px;
+}
+.picker-item.selected .picker-radio {
+  border-color: var(--accent-primary);
+}
+.picker-item.selected .picker-radio::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}

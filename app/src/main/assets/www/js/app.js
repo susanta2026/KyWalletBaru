@@ -44,6 +44,27 @@
     return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
   }
 
+  function fmtMoneyInput(num) {
+    if (num === '' || num === null || num === undefined) return '';
+    const n = Number(num) || 0;
+    const fixed = Math.abs(n).toFixed(2).split('.');
+    const intPart = fixed[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (n < 0 ? '-' : '') + intPart + ',' + fixed[1];
+  }
+
+  function liveFormatMoneyEl(el) {
+    const allowNeg = el.dataset.allowNegative === '1';
+    let raw = el.value;
+    const isNeg = allowNeg && raw.startsWith('-');
+    raw = raw.replace(/[^0-9,]/g, '');
+    const commaIdx = raw.indexOf(',');
+    let intRaw = commaIdx >= 0 ? raw.slice(0, commaIdx) : raw;
+    let decRaw = commaIdx >= 0 ? raw.slice(commaIdx + 1).replace(/,/g, '').slice(0, 2) : null;
+    intRaw = intRaw.replace(/^0+(?=\d)/, '');
+    const intFormatted = intRaw.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    el.value = (isNeg ? '-' : '') + intFormatted + (decRaw !== null ? ',' + decRaw : '');
+  }
+
   // --- THEME ENGINE ---
   function applyTheme(themeId) {
     const theme = window.THEMES[themeId] || window.THEMES['liquid-glass'];
@@ -71,12 +92,22 @@
 
   function applyVisualPrefs() {
     const st = S.state.settings;
-    document.body.classList.remove('font-small', 'font-normal', 'font-large', 'reduce-motion', 'no-blur');
+    document.body.classList.remove('font-small', 'font-normal', 'font-large', 'no-transitions', 'no-ambient', 'no-blur');
     document.body.classList.add('font-' + (st.fontSize || 'normal'));
-    if (st.reduceMotion) document.body.classList.add('reduce-motion');
+    if (st.enableTransition === false) document.body.classList.add('no-transitions');
+    if (st.enableAmbientIcons === false) document.body.classList.add('no-ambient');
     if (st.disableBlur) document.body.classList.add('no-blur');
     const topMap = { compact: '0px', normal: '6px', large: '16px' };
     document.documentElement.style.setProperty('--extra-top-pad', topMap[st.extraTopSpace || 'normal'] || '6px');
+
+    const tr = window.TRANSITION_EFFECTS && window.TRANSITION_EFFECTS[st.transitionEffect || 'auto'];
+    if (tr && tr.css) {
+      document.documentElement.style.setProperty('--view-transition', tr.css);
+      document.documentElement.style.setProperty('--modal-transition', tr.css);
+    } else {
+      document.documentElement.style.removeProperty('--view-transition');
+      document.documentElement.style.removeProperty('--modal-transition');
+    }
   }
 
   function showPinLockIfNeeded() {
@@ -142,6 +173,11 @@
   }
 
   window.handleAndroidBack = function () {
+    const picker = document.getElementById('picker-backdrop');
+    if (picker && picker.classList.contains('open')) {
+      picker.classList.remove('open');
+      return true;
+    }
     const backdrop = document.getElementById('modal-backdrop');
     if (backdrop.classList.contains('open')) {
       closeModal();
@@ -274,8 +310,19 @@
 
     const recentTx = S.state.transactions.slice(0, 6);
 
+    const uName = (S.state.settings.userName || '').trim();
+    const greetingHtml = uName
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px;">
+           <div>
+             <div style="font-size:12px;color:var(--text-secondary);">Selamat datang kembali,</div>
+             <div style="font-size:17px;font-weight:800;">Halo, ${esc(uName)}! 👋</div>
+           </div>
+         </div>`
+      : '';
+
     root.innerHTML = `
       <div class="view-animate">
+        ${greetingHtml}
         <div class="card hero-card">
           <div class="hero-top">
             <span>Total Saldo (${formatDateIndo(periodStart)} - ${formatDateIndo(periodEnd)})</span>
@@ -649,7 +696,32 @@
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-bottom:8px;">⚡ Tampilan & Performa 60 FPS</div>
+          <div class="section-title" style="margin-bottom:8px;">👤 Profil Pengguna</div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Nama Pengguna</div>
+              <div class="setting-desc">Ditampilkan sebagai sapaan di halaman utama</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <input type="text" class="form-control" id="set-user-name" placeholder="Masukkan nama Anda..." value="${esc(st.userName || '')}">
+            <button class="btn btn-primary btn-sm" id="btn-save-name">Simpan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;">⚡ Tampilan, Transisi & Performa 60 FPS</div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Efek Transisi (8 Pilihan)</div>
+              <div class="setting-desc">Pilih gaya animasi perpindahan halaman & modal</div>
+            </div>
+            <select class="form-control" id="set-transition" style="width:auto;max-width:165px;padding:7px 10px;font-size:12px;">
+              ${Object.values(window.TRANSITION_EFFECTS || {}).map(tr =>
+                `<option value="${tr.id}" ${(st.transitionEffect || 'auto') === tr.id ? 'selected' : ''}>${tr.name}</option>`
+              ).join('')}
+            </select>
+          </div>
           <div class="setting-row">
             <div class="setting-info">
               <div class="setting-title">Jarak Atas Tambahan</div>
@@ -674,11 +746,21 @@
           </div>
           <div class="setting-row">
             <div class="setting-info">
-              <div class="setting-title">Mode Hemat Daya / Kurangi Animasi</div>
-              <div class="setting-desc">Matikan partikel latar agar transisi makin ringan</div>
+              <div class="setting-title">Aktifkan Efek Transisi</div>
+              <div class="setting-desc">ON untuk animasi perpindahan, OFF untuk pindah instan</div>
             </div>
             <label class="switch">
-              <input type="checkbox" id="set-reduce-motion" ${st.reduceMotion ? 'checked' : ''}>
+              <input type="checkbox" id="set-enable-transition" ${st.enableTransition !== false ? 'checked' : ''}>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-title">Aktifkan Ikon Bergerak</div>
+              <div class="setting-desc">ON/OFF ikon dan partikel bergerak di wallpaper tema</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-enable-ambient" ${st.enableAmbientIcons !== false ? 'checked' : ''}>
               <span class="slider"></span>
             </label>
           </div>
@@ -802,6 +884,18 @@
       };
     });
 
+    root.querySelector('#btn-save-name').onclick = () => {
+      S.state.settings.userName = root.querySelector('#set-user-name').value.trim();
+      S.save();
+      toast(S.state.settings.userName ? `Nama "${S.state.settings.userName}" disimpan` : 'Nama pengguna dikosongkan');
+    };
+    root.querySelector('#set-transition').onchange = (e) => {
+      S.state.settings.transitionEffect = e.target.value;
+      S.save();
+      applyVisualPrefs();
+      renderMain();
+      toast('Efek transisi diubah');
+    };
     root.querySelector('#set-top-space').onchange = (e) => {
       S.state.settings.extraTopSpace = e.target.value;
       S.save();
@@ -814,11 +908,17 @@
       applyVisualPrefs();
       toast('Ukuran teks diperbarui');
     };
-    root.querySelector('#set-reduce-motion').onchange = (e) => {
-      S.state.settings.reduceMotion = e.target.checked;
+    root.querySelector('#set-enable-transition').onchange = (e) => {
+      S.state.settings.enableTransition = e.target.checked;
       S.save();
       applyVisualPrefs();
-      toast(e.target.checked ? 'Mode hemat daya aktif' : 'Animasi penuh aktif');
+      toast(e.target.checked ? 'Efek transisi diaktifkan' : 'Efek transisi dimatikan');
+    };
+    root.querySelector('#set-enable-ambient').onchange = (e) => {
+      S.state.settings.enableAmbientIcons = e.target.checked;
+      S.save();
+      applyVisualPrefs();
+      toast(e.target.checked ? 'Ikon bergerak diaktifkan' : 'Ikon bergerak dimatikan');
     };
     root.querySelector('#set-disable-blur').onchange = (e) => {
       S.state.settings.disableBlur = e.target.checked;
@@ -921,14 +1021,86 @@
         localStorage.removeItem('dompetku_keuangan_v1');
         S.init();
         closeModal();
-        document.addEventListener('focusin', (e) => {
+        document.addEventListener('input', (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains('money-input')) {
+      liveFormatMoneyEl(e.target);
+    }
+  });
+
+  document.addEventListener('focusin', (e) => {
     const el = e.target;
+    if (el && el.classList && el.classList.contains('money-input')) {
+      if (el.value === '0,00' || el.value === '0') el.value = '';
+      else if (el.value.endsWith(',00')) el.value = el.value.slice(0, -3);
+    }
     if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) {
       setTimeout(() => {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 260);
     }
   });
+
+  document.addEventListener('focusout', (e) => {
+    const el = e.target;
+    if (el && el.classList && el.classList.contains('money-input') && el.value.trim() !== '') {
+      el.value = fmtMoneyInput(S.parseMoney(el.value));
+    }
+  });
+
+
+  function openThemedPicker(selectEl) {
+    const picker = document.getElementById('picker-backdrop');
+    const titleEl = document.getElementById('picker-title');
+    const bodyEl = document.getElementById('picker-body');
+
+    let labelText = 'Pilih Opsi';
+    const grp = selectEl.closest('.form-group, .setting-row');
+    if (grp) {
+      const lbl = grp.querySelector('.form-label, .setting-title');
+      if (lbl && lbl.textContent.trim()) labelText = lbl.textContent.trim();
+    }
+    titleEl.textContent = labelText;
+
+    const opts = Array.from(selectEl.options);
+    bodyEl.innerHTML = opts.map((o, idx) => `
+      <button type="button" class="picker-item ${o.value === selectEl.value ? 'selected' : ''}" data-opt-idx="${idx}">
+        <span>${esc(o.textContent)}</span>
+        <span class="picker-radio"></span>
+      </button>
+    `).join('');
+
+    bodyEl.querySelectorAll('.picker-item').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.optIdx);
+        selectEl.value = opts[idx].value;
+        picker.classList.remove('open');
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+    });
+
+    picker.classList.add('open');
+  }
+
+  document.getElementById('picker-close').onclick = () => {
+    document.getElementById('picker-backdrop').classList.remove('open');
+  };
+  document.getElementById('picker-backdrop').onclick = (e) => {
+    if (e.target.id === 'picker-backdrop') {
+      document.getElementById('picker-backdrop').classList.remove('open');
+    }
+  };
+
+  function handleSelectIntercept(e) {
+    if (e.target && e.target.tagName === 'SELECT') {
+      e.preventDefault();
+      e.target.blur();
+      if (!document.getElementById('picker-backdrop').classList.contains('open')) {
+        openThemedPicker(e.target);
+      }
+    }
+  }
+  document.addEventListener('mousedown', handleSelectIntercept);
+  document.addEventListener('touchstart', handleSelectIntercept, { passive: false });
 
   applyTheme(S.state.settings.theme || 'liquid-glass');
         applyVisualPrefs();
@@ -978,7 +1150,7 @@
         <form id="tx-form">
           <div class="form-group">
             <label class="form-label">Nominal (Rp)</label>
-            <input type="number" class="form-control" id="tx-amount" required min="1" placeholder="Contoh: 50000" value="${existing ? existing.amount : ''}">
+            <input type="text" inputmode="decimal" class="form-control money-input" id="tx-amount" required placeholder="Contoh: 50.000,00" value="${existing ? fmtMoneyInput(existing.amount) : ''}">
           </div>
           <div class="form-group">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
@@ -1017,7 +1189,7 @@
         e.preventDefault();
         const payload = {
           type: activeType,
-          amount: document.getElementById('tx-amount').value,
+          amount: S.parseMoney(document.getElementById('tx-amount').value),
           categoryId: document.getElementById('tx-cat').value,
           walletId: document.getElementById('tx-wallet').value,
           date: document.getElementById('tx-date').value,
@@ -1072,11 +1244,11 @@
         <div class="grid-2">
           <div class="form-group">
             <label class="form-label">Nominal (Rp)</label>
-            <input type="number" class="form-control" id="trf-amount" required min="1" value="${existing ? existing.amount : ''}">
+            <input type="text" inputmode="decimal" class="form-control money-input" id="trf-amount" required placeholder="0,00" value="${existing ? fmtMoneyInput(existing.amount) : ''}">
           </div>
           <div class="form-group">
             <label class="form-label">Biaya Admin (Opsional)</label>
-            <input type="number" class="form-control" id="trf-fee" min="0" value="${existing ? existing.fee : 0}">
+            <input type="text" inputmode="decimal" class="form-control money-input" id="trf-fee" placeholder="0,00" value="${existing ? fmtMoneyInput(existing.fee) : '0,00'}">
           </div>
         </div>
         <div class="form-group">
@@ -1104,8 +1276,8 @@
         type: 'transfer',
         walletId: f,
         toWalletId: t,
-        amount: document.getElementById('trf-amount').value,
-        fee: document.getElementById('trf-fee').value || 0,
+        amount: S.parseMoney(document.getElementById('trf-amount').value),
+        fee: S.parseMoney(document.getElementById('trf-fee').value) || 0,
         date: document.getElementById('trf-date').value,
         note: document.getElementById('trf-note').value
       };
@@ -1140,7 +1312,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Batas Anggaran (Rp)</label>
-          <input type="number" class="form-control" id="b-limit" required min="1" value="${existing ? existing.limit : ''}" placeholder="Contoh: 1000000">
+          <input type="text" inputmode="decimal" class="form-control money-input" id="b-limit" required value="${existing ? fmtMoneyInput(existing.limit) : ''}" placeholder="Contoh: 1.000.000,00">
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -1161,7 +1333,7 @@
       e.preventDefault();
       const payload = {
         categoryId: document.getElementById('b-cat').value,
-        limit: document.getElementById('b-limit').value,
+        limit: S.parseMoney(document.getElementById('b-limit').value),
         startDate: document.getElementById('b-start').value,
         endDate: document.getElementById('b-end').value
       };
@@ -1195,11 +1367,11 @@
         <div class="grid-2">
           <div class="form-group">
             <label class="form-label">Target Nominal (Rp)</label>
-            <input type="number" class="form-control" id="sav-target" required min="1" value="${existing ? existing.target : ''}">
+            <input type="text" inputmode="decimal" class="form-control money-input" id="sav-target" required placeholder="0,00" value="${existing ? fmtMoneyInput(existing.target) : ''}">
           </div>
           <div class="form-group">
             <label class="form-label">Saldo Awal Terkumpul</label>
-            <input type="number" class="form-control" id="sav-cur" min="0" value="${existing ? existing.current : 0}">
+            <input type="text" inputmode="decimal" class="form-control money-input" id="sav-cur" placeholder="0,00" value="${existing ? fmtMoneyInput(existing.current) : '0,00'}">
           </div>
         </div>
         <div class="grid-2">
@@ -1223,8 +1395,8 @@
       e.preventDefault();
       const payload = {
         name: document.getElementById('sav-name').value,
-        target: document.getElementById('sav-target').value,
-        current: document.getElementById('sav-cur').value,
+        target: S.parseMoney(document.getElementById('sav-target').value),
+        current: S.parseMoney(document.getElementById('sav-cur').value),
         targetDate: document.getElementById('sav-date').value,
         icon: document.getElementById('sav-icon').value
       };
@@ -1251,7 +1423,7 @@
       <form id="sav-mut-form">
         <div class="form-group">
           <label class="form-label">Nominal (Rp)</label>
-          <input type="number" class="form-control" id="sm-amt" required min="1" placeholder="Contoh: 200000">
+          <input type="text" inputmode="decimal" class="form-control money-input" id="sm-amt" required placeholder="Contoh: 200.000,00">
         </div>
         <div class="form-group">
           <label class="form-label">${isDeposit ? 'Ambil dari Sumber Dana' : 'Masukkan ke Sumber Dana'}</label>
@@ -1270,7 +1442,7 @@
       e.preventDefault();
       S.mutateSaving(
         id,
-        document.getElementById('sm-amt').value,
+        S.parseMoney(document.getElementById('sm-amt').value),
         isDeposit,
         document.getElementById('sm-wallet').value,
         document.getElementById('sm-note').value
@@ -1422,7 +1594,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Saldo Saat Ini (Boleh Minus, misal -50000)</label>
-          <input type="number" class="form-control" id="w-bal" required value="${existing ? existing.balance : 0}">
+          <input type="text" inputmode="decimal" class="form-control money-input" data-allow-negative="1" id="w-bal" required value="${existing ? fmtMoneyInput(existing.balance) : '0,00'}">
         </div>
         <button type="submit" class="btn btn-primary btn-block">Simpan Sumber Dana</button>
         ${existing && S.state.wallets.length > 1 ? `<button type="button" class="btn btn-danger btn-block" id="btn-del-w" style="margin-top:8px;">Hapus Sumber Dana</button>` : ''}
@@ -1435,7 +1607,7 @@
         name: document.getElementById('w-name').value,
         type: document.getElementById('w-type').value,
         icon: document.getElementById('w-icon').value,
-        balance: document.getElementById('w-bal').value
+        balance: S.parseMoney(document.getElementById('w-bal').value)
       };
       if (existing) S.updateWallet(existing.id, payload);
       else S.addWallet(payload);
@@ -1550,7 +1722,7 @@
             ${targets.map(t => `
               <div class="form-group" style="margin-bottom:10px;">
                 <label class="form-label">${t.icon} Ke ${esc(t.name)} (Saldo: ${S.formatRp(t.balance)})</label>
-                <input type="number" min="0" class="form-control sp-target-amt" data-to-id="${t.id}" placeholder="0">
+                <input type="text" inputmode="decimal" class="form-control money-input sp-target-amt" data-to-id="${t.id}" placeholder="0,00">
               </div>
             `).join('')}
           </div>
@@ -1576,7 +1748,7 @@
       function updateTotals() {
         let total = 0;
         document.querySelectorAll('.sp-target-amt').forEach(inp => {
-          total += Number(inp.value) || 0;
+          total += S.parseMoney(inp.value);
         });
         document.getElementById('sp-total-out').textContent = S.formatRp(total);
         const remEl = document.getElementById('sp-remain');
@@ -1597,7 +1769,7 @@
         const note = document.getElementById('sp-note').value;
         let count = 0;
         document.querySelectorAll('.sp-target-amt').forEach(inp => {
-          const amt = Number(inp.value) || 0;
+          const amt = S.parseMoney(inp.value);
           if (amt > 0) {
             const toW = S.getWallet(inp.dataset.toId);
             S.addTransaction({

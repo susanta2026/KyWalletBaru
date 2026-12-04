@@ -18,6 +18,18 @@ window.KYWALLET_LOGO_SVG = `<svg viewBox="0 0 48 48" width="22" height="22" fill
   <circle cx="31" cy="27" r="1.8" fill="#38bdf8"/>
 </svg>`;
 
+window.TRANSITION_EFFECTS = {
+  auto: { id: 'auto', name: 'Ikuti Tema Aktif', css: null },
+  'fade-slide': { id: 'fade-slide', name: '1. Halus Naik (Fade Slide)', css: 'anim-fade-slide 0.28s cubic-bezier(0.22, 1, 0.36, 1)' },
+  'cyber-glitch': { id: 'cyber-glitch', name: '2. Cyber Glitch', css: 'anim-cyber-glitch 0.28s cubic-bezier(0.16, 1, 0.3, 1)' },
+  'spring-pop': { id: 'spring-pop', name: '3. Pegas Membal (Spring Pop)', css: 'anim-spring-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)' },
+  'glass-morph': { id: 'glass-morph', name: '4. Kaca Cair (Glass Morph)', css: 'anim-glass-morph 0.28s cubic-bezier(0.22, 1, 0.36, 1)' },
+  'pocket-pop': { id: 'pocket-pop', name: '5. Kantong Ajaib (Pocket Pop)', css: 'anim-pocket-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)' },
+  'dino-hop': { id: 'dino-hop', name: '6. Lompat Ceria (Dino Hop)', css: 'anim-dino-hop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)' },
+  'cozy-float': { id: 'cozy-float', name: '7. Melayang Lembut (Cozy Float)', css: 'anim-cozy-float 0.3s cubic-bezier(0.22, 1, 0.36, 1)' },
+  'anime-slash': { id: 'anime-slash', name: '8. Anime Slash (Samping)', css: 'anim-anime-slash 0.28s cubic-bezier(0.22, 1, 0.36, 1)' }
+};
+
 window.THEMES = {
   cyber: {
     id: 'cyber',
@@ -322,9 +334,9 @@ window.renderThemeAmbient = function (themeId) {
 
   if (type === 'liquid-glass') {
     const orbs = [
-      { top: '8%', left: '-10%', size: 220, bg: '#3b82f6' },
-      { top: '45%', left: '55%', size: 250, bg: '#a855f7' },
-      { top: '75%', left: '10%', size: 190, bg: '#06b6d4' }
+      { top: '8%', left: '-10%', size: 220, bg: 'rgba(59,130,246,0.22)' },
+      { top: '45%', left: '55%', size: 250, bg: 'rgba(168,85,247,0.2)' },
+      { top: '75%', left: '10%', size: 190, bg: 'rgba(6,182,212,0.2)' }
     ];
     orbs.forEach((o, i) => {
       const el = document.createElement('div');
@@ -332,11 +344,27 @@ window.renderThemeAmbient = function (themeId) {
       el.style.cssText = `top:${o.top};left:${o.left};width:${o.size}px;height:${o.size}px;background:${o.bg};animation-delay:${i * 1.5}s;`;
       container.appendChild(el);
     });
+    for (let i = 0; i < 8; i++) {
+      const el = document.createElement('div');
+      el.className = 'ambient-particle';
+      el.textContent = i % 2 === 0 ? '💧' : '✦';
+      el.style.cssText = `left:${8 + i * 11}%;font-size:13px;color:#93c5fd;animation:float-up-soft ${8 + (i % 4)}s linear ${i * 0.8}s infinite;`;
+      container.appendChild(el);
+    }
+  } else if (type === 'klasik') {
+    const icons = ['🪙', '✒️', '✦', '📜'];
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement('div');
+      el.className = 'ambient-particle';
+      el.textContent = icons[i % icons.length];
+      el.style.cssText = `left:${6 + i * 9}%;font-size:${13 + (i % 3) * 2}px;color:#b08938;opacity:0.45;animation:float-up-soft ${9 + (i % 4)}s linear ${i * 0.7}s infinite;`;
+      container.appendChild(el);
+    }
   } else if (type === 'anime') {
     for (let i = 0; i < 14; i++) {
       const el = document.createElement('div');
       el.className = 'ambient-particle';
-      el.textContent = i % 3 === 0 ? '✦' : '🌸';
+      el.textContent = i % 3 === 0 ? '✦' : (i % 3 === 1 ? '🌸' : '🌙');
       const left = Math.random() * 96;
       const dur = 6 + Math.random() * 6;
       const delay = Math.random() * 6;
@@ -358,8 +386,8 @@ window.renderThemeAmbient = function (themeId) {
     for (let i = 0; i < 12; i++) {
       const el = document.createElement('div');
       el.className = 'ambient-particle';
-      el.textContent = i % 2 === 0 ? '⭐' : '🥚';
-      el.style.cssText = `top:${10 + Math.random() * 80}%;left:${5 + Math.random() * 90}%;font-size:${12 + (i % 3) * 4}px;animation:twinkle ${2.5 + Math.random() * 2}s ease-in-out ${Math.random() * 2}s infinite;`;
+      el.textContent = i % 3 === 0 ? '⭐' : (i % 3 === 1 ? '🥚' : '✨');
+      el.style.cssText = `left:${5 + i * 8}%;font-size:${12 + (i % 3) * 4}px;animation:float-up-soft ${7 + (i % 4)}s linear ${i * 0.6}s infinite;`;
       container.appendChild(el);
     }
   } else if (type === 'doraemon') {
@@ -372,18 +400,21 @@ window.renderThemeAmbient = function (themeId) {
     }
   } else if (type === 'fullcolor') {
     const colors = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'];
+    const icons = ['★', '●', '◆', '▲'];
     for (let i = 0; i < 12; i++) {
       const el = document.createElement('div');
       el.className = 'ambient-particle';
-      const size = 14 + (i % 4) * 8;
-      el.style.cssText = `left:${Math.random() * 92}%;width:${size}px;height:${size}px;border-radius:50%;background:${colors[i % colors.length]};opacity:0.22;animation:float-up-soft ${7 + Math.random() * 6}s linear ${Math.random() * 5}s infinite;`;
+      el.textContent = icons[i % icons.length];
+      el.style.cssText = `left:${6 + i * 8}%;font-size:${14 + (i % 3) * 4}px;color:${colors[i % colors.length]};opacity:0.42;animation:float-up-soft ${7 + (i % 5)}s linear ${i * 0.5}s infinite;`;
       container.appendChild(el);
     }
   } else if (type === 'cyber') {
-    for (let i = 0; i < 10; i++) {
+    const icons = ['◈', '⚡', '✦', '⬡'];
+    for (let i = 0; i < 12; i++) {
       const el = document.createElement('div');
       el.className = 'ambient-particle';
-      el.style.cssText = `top:${Math.random() * 90}%;left:${Math.random() * 95}%;width:4px;height:4px;background:${i % 2 === 0 ? '#00f5d4' : '#ff2a85'};box-shadow:0 0 8px currentColor;animation:twinkle ${1.8 + Math.random() * 2}s infinite;`;
+      el.textContent = icons[i % icons.length];
+      el.style.cssText = `left:${5 + i * 8}%;font-size:${12 + (i % 3) * 3}px;color:${i % 2 === 0 ? '#00f5d4' : '#ff2a85'};animation:float-up-soft ${6 + (i % 4)}s linear ${i * 0.5}s infinite;`;
       container.appendChild(el);
     }
   }

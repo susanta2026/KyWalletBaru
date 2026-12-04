@@ -46,12 +46,15 @@ function defaultState() {
       periodStart: bounds.start,
       periodEnd: bounds.end,
       fontSize: 'normal',
-      reduceMotion: false,
+      enableTransition: true,
+      enableAmbientIcons: true,
       disableBlur: false,
       extraTopSpace: 'normal',
       currencySymbol: 'Rp',
       budgetAlertPct: 80,
-      pinCode: ''
+      pinCode: '',
+      userName: '',
+      transitionEffect: 'auto'
     },
     wallets: [
       { id: 'w_cash', name: 'Uang Tunai (Cash)', type: 'Cash', balance: 0, icon: '💵', color: '#22c55e' },
@@ -108,11 +111,24 @@ window.Store = {
     return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   },
 
+  parseMoney(val) {
+    if (typeof val === 'number') return val;
+    const str = String(val || '').trim();
+    if (!str) return 0;
+    const isNeg = str.startsWith('-');
+    // Hapus titik ribuan, ganti koma desimal jadi titik
+    const clean = str.replace(/[^0-9,]/g, '').replace(',', '.');
+    const num = parseFloat(clean) || 0;
+    return isNeg ? -num : num;
+  },
+
   formatRp(num) {
     const sym = (this.state && this.state.settings && this.state.settings.currencySymbol) || 'Rp';
     const n = Number(num) || 0;
-    const abs = Math.abs(Math.round(n));
-    const formatted = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const fixed = Math.abs(n).toFixed(2);
+    const parts = fixed.split('.');
+    const intFormatted = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const formatted = `${intFormatted},${parts[1]}`;
     return n < 0 ? `-${sym} ${formatted}` : `${sym} ${formatted}`;
   },
 
